@@ -1,0 +1,7 @@
+{
+  "_description": "trRNA2-SS ensemble secondary structure prediction (UC-003)",
+  "_script": "predict_secondary_structure.py",
+  "nrows": 500,
+  "threshold": 0.5,
+  "gpu": 0
+}

@@ -1,0 +1,6 @@
+{
+  "_description": "RNAcentral MSA generation via BLASTN + Infernal (UC-004)",
+  "_script": "generate_msa.py",
+  "cpu": 4,
+  "_database_note": "Download with repo/trRosettaRNA2/scripts/download_database.sh (~32 GB)"
+}

@@ -1,0 +1,32 @@
+# conda environment
+/env/
+/env.old-*/
+# vendored upstream repository (clone it with quick_setup.sh)
+/repo/
+# pretrained weights (~111 MB, downloaded by quick_setup.sh)
+examples/models/
+# run artefacts
+/jobs/
+/results/
+/output/
+examples/output/
+/test_output/
+/test_results/
+/logs/
+# pipeline bookkeeping from nmcp create
+claude_outputs/
+.pipeline/
+# local file backups
+*.bak-*
+# downloads
+*.tar.bz2
+# misc
+__pycache__/
+*.pyc
+*.swp
+*.out
+*.egg-info/
+.vscode/
+.claude/
+.gemini/
+tmp/

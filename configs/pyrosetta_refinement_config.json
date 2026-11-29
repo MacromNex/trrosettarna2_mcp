@@ -1,0 +1,6 @@
+{
+  "_description": "PyRosetta restraint folding and energy minimisation (UC-006)",
+  "_script": "predict_structure.py",
+  "nmodels": 5,
+  "dcut": 0.45
+}

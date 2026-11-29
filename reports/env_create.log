@@ -1,0 +1,470 @@
+warning  libmamba Failed to load subdir: Transfer finalized, status: 404 [https://conda.rosettacommons.org/linux-64/repodata.json.zst] 0 bytes
+warning  libmamba Failed to load subdir: Transfer finalized, status: 404 [https://conda.rosettacommons.org/noarch/repodata.json.zst] 0 bytes
+
+
+Transaction
+
+  Prefix: /home/xux/Desktop/AgentMCP/NucleicMCP/tool-mcps/trrosettarna2_mcp/env
+
+  Updating specs:
+
+   - numpy=2.1.2
+   - python=3.10
+   - pyrosetta=2024.39+release.59628fb
+   - sympy=1.13.1
+   - cudatoolkit=11.8
+   - pytorch::pytorch[version="=2.5.1",build="^py3.10_cuda11.8_cudnn9.1.0_0$"]
+   - pytorch::torchaudio=2.5.1=py310_cu118
+   - pytorch::torchvision=0.20.1=py310_cu118
+   - tqdm
+   - pandas
+   - bioconda-legacy::perl
+   - pip
+
+
+  Package                                      Version  Build                         Channel                        Size
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Install:
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+  + _openmp_mutex                                  4.5  8_kmp_llvm                    conda-forge                     8kB
+  + _python_abi3_support                           1.0  hd8ed1ab_3                    conda-forge                     8kB
+  + aom                                          3.6.1  h59595ed_0                    conda-forge                     3MB
+  + blas                                         2.116  mkl                           conda-forge                    13kB
+  + blas-devel                                   3.9.0  16_linux64_mkl                conda-forge                    13kB
+  + brotli-python                                1.2.0  py310h25d4438_3               conda-forge                   367kB
+  + bzip2                                        1.0.8  hda65f42_10                   conda-forge                  Cached
+  + ca-certificates                         2026.11.20  hbd8a1cb_0                    conda-forge                   124kB
+  + certifi                                 2026.11.20  pyhd8ed1ab_0                  conda-forge                    14kB
+  + cffi                                         2.0.0  py310h34a4b09_0               conda-forge                   244kB
+  + charset-normalizer                           3.5.3  h1114479_0                    conda-forge                   213kB
+  + cpython                                    3.10.22  py310hd8ed1ab_0               conda-forge                    51kB
+  + cuda-cudart                                11.8.89  0                             nvidia                        202kB
+  + cuda-cupti                                 11.8.87  0                             nvidia                         27MB
+  + cuda-libraries                              11.8.0  0                             nvidia                          2kB
+  + cuda-nvrtc                                 11.8.89  0                             nvidia                         20MB
+  + cuda-nvtx                                  11.8.86  0                             nvidia                         58kB
+  + cuda-runtime                                11.8.0  0                             nvidia                          1kB
+  + cudatoolkit                                 11.8.0  h4ba93d1_13                   conda-forge                   716MB
+  + expat                                       2.11.0  hd2095e1_0                    conda-forge                   163kB
+  + ffmpeg                                       4.4.2  gpl_hdf48244_113              conda-forge                     9MB
+  + filelock                                    3.32.5  pyhd8ed1ab_0                  conda-forge                    79kB
+  + font-ttf-dejavu-sans-mono                     2.37  hab24e00_0                    conda-forge                  Cached
+  + font-ttf-inconsolata                         3.000  h77eed37_0                    conda-forge                  Cached
+  + font-ttf-source-code-pro                     2.038  h77eed37_0                    conda-forge                  Cached
+  + font-ttf-ubuntu                               0.83  h77eed37_4                    conda-forge                     2MB
+  + fontconfig                                  2.14.2  h14ed4e7_0                    conda-forge                  Cached
+  + fonts-conda-ecosystem                            1  0                             conda-forge                  Cached
+  + fonts-conda-forge                                1  hc364b38_1                    conda-forge                  Cached
+  + freetype                                    2.12.1  h267a509_2                    conda-forge                  Cached
+  + giflib                                       5.2.2  ha257d8a_1                    conda-forge                    77kB
+  + gmp                                          6.3.0  hfd2156b_3                    conda-forge                  Cached
+  + gmpy2                                        2.3.1  py310haf1ad51_0               conda-forge                   312kB
+  + gnutls                                       3.7.9  hb077bed_0                    conda-forge                     2MB
+  + h2                                           4.4.1  pyhcf101f3_0                  conda-forge                   101kB
+  + hpack                                        4.2.0  pyhd8ed1ab_0                  conda-forge                    33kB
+  + hyperframe                                   6.1.0  pyhd8ed1ab_0                  conda-forge                  Cached
+  + icu                                           73.2  h59595ed_0                    conda-forge                  Cached
+  + idna                                          3.19  pyhcf101f3_0                  conda-forge                   177kB
+  + jinja2                                       3.1.6  pyhcf101f3_1                  conda-forge                  Cached
+  + lame                                         3.100  h166bdaf_1003                 conda-forge                  Cached
+  + lcms2                                         2.16  hb7c19ff_0                    conda-forge                   245kB
+  + ld_impl_linux-64                            2.46.1  bootstrap_ha15bf96_3          conda-forge                   745kB
+  + lerc                                         4.3.0  he78707d_0                    conda-forge                   270kB
+  + libblas                                      3.9.0  16_linux64_mkl                conda-forge                  Cached
+  + libcblas                                     3.9.0  16_linux64_mkl                conda-forge                  Cached
+  + libcublas                                11.11.3.6  0                             nvidia                        382MB
+  + libcufft                                 10.9.0.58  0                             nvidia                        150MB
+  + libcufile                                  1.9.1.3  0                             nvidia                          1MB
+  + libcurand                               10.3.5.147  0                             nvidia                         54MB
+  + libcusolver                              11.4.1.48  0                             nvidia                        101MB
+  + libcusparse                              11.7.5.86  0                             nvidia                        185MB
+  + libdeflate                                    1.25  hd45a770_1                    conda-forge                  Cached
+  + libdrm                                     2.4.129  h7cc23a3_0                    conda-forge                   313kB
+  + libexpat                                    2.11.0  hd2095e1_0                    conda-forge                    84kB
+  + libffi                                       3.4.6  h2dba641_1                    conda-forge                    57kB
+  + libgcc                                      16.2.0  ha9f2e26_7                    conda-forge                  Cached
+  + libgcc-ng                                   16.2.0  h69a702a_7                    conda-forge                  Cached
+  + libgfortran                                 16.2.0  h69a702a_7                    conda-forge                  Cached
+  + libgfortran-ng                              16.2.0  h69a702a_7                    conda-forge                  Cached
+  + libgfortran5                                16.2.0  h6b99dfc_7                    conda-forge                  Cached
+  + libhwloc                                    2.11.2  default_he43201b_1000         conda-forge                     2MB
+  + libiconv                                      1.18  h0cb94f2_3                    conda-forge                  Cached
+  + libidn2                                      2.3.8  h9866765_3                    conda-forge                   140kB
+  + libjpeg-turbo                                3.2.1  h7cc23a3_0                    conda-forge                   654kB
+  + liblapack                                    3.9.0  16_linux64_mkl                conda-forge                  Cached
+  + liblapacke                                   3.9.0  16_linux64_mkl                conda-forge                    13kB
+  + liblzma                                      5.8.3  hb03c661_1                    conda-forge                  Cached
+  + liblzma-devel                                5.8.3  hb03c661_1                    conda-forge                   492kB
+  + libnpp                                   11.8.0.86  0                             nvidia                        155MB
+  + libnsl                                       2.0.1  hb9d3cd8_1                    conda-forge                  Cached
+  + libnvjpeg                                11.9.0.86  0                             nvidia                          3MB
+  + libpciaccess                                  0.19  hb03c661_1                    conda-forge                    30kB
+  + libpng                                      1.6.43  h2797004_0                    conda-forge                  Cached
+  + libsqlite                                   3.46.0  hde9e2c9_0                    conda-forge                  Cached
+  + libstdcxx                                   16.2.0  h934c35e_7                    conda-forge                  Cached
+  + libstdcxx-ng                                16.2.0  hdf11a46_7                    conda-forge                  Cached
+  + libtasn1                                    4.21.0  h7cc23a3_1                    conda-forge                   119kB
+  + libtiff                                      4.6.0  h1dd3fc0_3                    conda-forge                   283kB
+  + libunistring                                0.9.10  h7f98852_0                    conda-forge                  Cached
+  + libuuid                                     2.42.4  hcfc3c73_1                    conda-forge                  Cached
+  + libva                                       2.21.0  h4ab18f5_2                    conda-forge                   190kB
+  + libvpx                                      1.13.1  h59595ed_0                    conda-forge                     1MB
+  + libwebp                                      1.4.0  h2c329e2_0                    conda-forge                    92kB
+  + libwebp-base                                 1.4.0  hd590300_0                    conda-forge                   439kB
+  + libxcb                                        1.15  h0b41bf4_0                    conda-forge                   384kB
+  + libxcrypt                                   4.4.38  h280c20c_0                    conda-forge                  Cached
+  + libxml2                                     2.12.7  hc051c1a_1                    conda-forge                   705kB
+  + libzlib                                     1.2.13  h4ab18f5_6                    conda-forge                  Cached
+  + llvm-openmp                                 15.0.7  h0cdce71_0                    conda-forge                  Cached
+  + markupsafe                                   3.0.3  py310h3406613_1               conda-forge                  Cached
+  + mkl                                       2022.1.0  h84fe81f_915                  conda-forge                   209MB
+  + mkl-devel                                 2022.1.0  ha770c72_916                  conda-forge                    26kB
+  + mkl-include                               2022.1.0  h84fe81f_915                  conda-forge                   763kB
+  + mpc                                          1.4.1  ha2cb11d_0                    conda-forge                   101kB
+  + mpfr                                         4.2.2  ha2cb11d_1                    conda-forge                   730kB
+  + mpmath                                       1.3.0  pyhd8ed1ab_1                  conda-forge                  Cached
+  + ncurses                                        6.6  hdb14827_1                    conda-forge                  Cached
+  + nettle                                       3.9.1  h7ab15ed_0                    conda-forge                     1MB
+  + networkx                                     3.4.2  pyh267e887_2                  conda-forge                     1MB
+  + numpy                                        2.1.2  py310hd6e36ab_0               conda-forge                     8MB
+  + openh264                                     2.3.1  hcb278e6_2                    conda-forge                   719kB
+  + openjpeg                                     2.5.2  h488ebb8_0                    conda-forge                   342kB
+  + openssl                                      3.6.5  h781a0a9_0                    conda-forge                  Cached
+  + p11-kit                                     0.24.1  hc5aa10d_0                    conda-forge                     5MB
+  + packaging                                     26.4  pyhc364b38_0                  conda-forge                   123kB
+  + pandas                                       2.3.3  py310h0158d43_2               conda-forge                  Cached
+  + perl                                        5.22.0  9                             bioconda-legacy                12MB
+  + pillow                                      10.3.0  py310hf73ecf8_0               conda-forge                    42MB
+  + pip                                         26.2.1  pyh8b19718_0                  conda-forge                  Cached
+  + pthread-stubs                                  0.4  h7cc23a3_1004                 conda-forge                  Cached
+  + pycparser                                      3.0  pyhcf101f3_0                  conda-forge                    56kB
+  + pyrosetta                  2024.39+release.59628fb  py310_0                       conda.rosettacommons.org        2GB
+  + pysocks                                      1.7.1  pyha55dd90_7                  conda-forge                  Cached
+  + python                                     3.10.14  hd12c33a_0_cpython            conda-forge                    26MB
+  + python-dateutil                        2.9.0.post0  pyhe01879c_2                  conda-forge                  Cached
+  + python-gil                                 3.10.22  hd8ed1ab_0                    conda-forge                    51kB
+  + python-tzdata                               2026.3  pyhd8ed1ab_0                  conda-forge                   147kB
+  + python_abi                                    3.10  9_cp310                       conda-forge                     7kB
+  + pytorch                                      2.5.1  py3.10_cuda11.8_cudnn9.1.0_0  pytorch                         2GB
+  + pytorch-cuda                                  11.8  h7e8668a_6                    pytorch                         7kB
+  + pytorch-mutex                                  1.0  cuda                          pytorch                      Cached
+  + pytz                                  2026.3.post1  pyhcf101f3_0                  conda-forge                   201kB
+  + pyyaml                                       6.0.3  py310h3406613_1               conda-forge                  Cached
+  + readline                                       8.3  hd6e31c0_1                    conda-forge                  Cached
+  + requests                                    2.34.2  pyhcf101f3_0                  conda-forge                    69kB
+  + setuptools                                  84.0.0  pyh332efcf_0                  conda-forge                  Cached
+  + six                                         1.17.0  pyhe01879c_1                  conda-forge                  Cached
+  + svt-av1                                      1.4.1  hcb278e6_0                    conda-forge                     2MB
+  + sympy                                       1.13.1  pypyh2585a3b_103              conda-forge                     5MB
+  + tbb                                      2021.13.0  hceb3a55_1                    conda-forge                   176kB
+  + tk                                          8.6.13  noxft_h4845f30_101            conda-forge                  Cached
+  + torchaudio                                   2.5.1  py310_cu118                   pytorch                         6MB
+  + torchtriton                                  3.1.0  py310                         pytorch                       245MB
+  + torchvision                                 0.20.1  py310_cu118                   pytorch                         9MB
+  + tqdm                                        4.70.0  pyh8f84b5b_0                  conda-forge                    98kB
+  + typing_extensions                           4.16.0  pyhcf101f3_0                  conda-forge                  Cached
+  + tzdata                                       2026e  h5d301ff_0                    conda-forge                  Cached
+  + urllib3                                      2.5.0  pyhd8ed1ab_0                  conda-forge                   102kB
+  + wheel                                       0.48.0  pyhd8ed1ab_0                  conda-forge                  Cached
+  + x264                                    1!164.3095  pl5321h63c0a64_3              conda-forge                   782kB
+  + x265                                           3.5  h73f68a7_4                    conda-forge                     2MB
+  + xorg-fixesproto                                5.0  hb9d3cd8_1003                 conda-forge                  Cached
+  + xorg-kbproto                                 1.0.7  hb9d3cd8_1003                 conda-forge                  Cached
+  + xorg-libx11                                  1.8.9  h8ee46fc_0                    conda-forge                   828kB
+  + xorg-libxau                                 1.0.12  h7cc23a3_2                    conda-forge                  Cached
+  + xorg-libxdmcp                                1.1.5  h7cc23a3_2                    conda-forge                  Cached
+  + xorg-libxext                                 1.3.4  h0b41bf4_2                    conda-forge                  Cached
+  + xorg-libxfixes                               5.0.3  h7f98852_1004                 conda-forge                  Cached
+  + xorg-xextproto                               7.3.0  hb9d3cd8_1004                 conda-forge                  Cached
+  + xorg-xproto                                 7.0.31  h7cc23a3_1009                 conda-forge                    76kB
+  + xz                                           5.8.3  ha02ee65_1                    conda-forge                    24kB
+  + xz-gpl-tools                                 5.8.3  ha02ee65_1                    conda-forge                    40kB
+  + xz-tools                                     5.8.3  hb03c661_1                    conda-forge                    96kB
+  + yaml                                         0.2.7  hebe6cf0_0                    conda-forge                    86kB
+  + zlib                                        1.2.13  h4ab18f5_6                    conda-forge                  Cached
+  + zstandard                                   0.23.0  py310h7c4b9e2_3               conda-forge                   478kB
+  + zstd                                         1.5.6  ha6fb4c9_0                    conda-forge                  Cached
+
+  Summary:
+
+  Install: 158 packages
+
+  Total download: 6GB
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+
+Transaction starting
+Linking pytorch-mutex-1.0-cuda
+Linking perl-5.22.0-9
+Linking cuda-cudart-11.8.89-0
+Linking cuda-cupti-11.8.87-0
+Linking cuda-nvrtc-11.8.89-0
+Linking cuda-nvtx-11.8.86-0
+warning  libmamba [cuda-nvtx-11.8.86-0] The following files were already present in the environment:
+    - LICENSE
+Linking libcublas-11.11.3.6-0
+Linking libcufft-10.9.0.58-0
+Linking libcusolver-11.4.1.48-0
+Linking libcusparse-11.7.5.86-0
+Linking libnpp-11.8.0.86-0
+Linking libnvjpeg-11.9.0.86-0
+Linking libcufile-1.9.1.3-0
+Linking libcurand-10.3.5.147-0
+Linking cuda-libraries-11.8.0-0
+Linking cuda-runtime-11.8.0-0
+Linking mkl-include-2022.1.0-h84fe81f_915
+Linking libgcc-16.2.0-ha9f2e26_7
+Linking libgcc-ng-16.2.0-h69a702a_7
+Linking libzlib-1.2.13-h4ab18f5_6
+Linking llvm-openmp-15.0.7-h0cdce71_0
+Linking _openmp_mutex-4.5-8_kmp_llvm
+Linking ld_impl_linux-64-2.46.1-bootstrap_ha15bf96_3
+Linking x264-1!164.3095-pl5321h63c0a64_3
+Linking libunistring-0.9.10-h7f98852_0
+Linking xorg-libxdmcp-1.1.5-h7cc23a3_2
+Linking xorg-libxau-1.0.12-h7cc23a3_2
+Linking libtasn1-4.21.0-h7cc23a3_1
+Linking libpciaccess-0.19-hb03c661_1
+Linking libiconv-1.18-h0cb94f2_3
+Linking xorg-xproto-7.0.31-h7cc23a3_1009
+Linking xorg-xextproto-7.3.0-hb9d3cd8_1004
+Linking xorg-kbproto-1.0.7-hb9d3cd8_1003
+Linking lame-3.100-h166bdaf_1003
+Linking nettle-3.9.1-h7ab15ed_0
+Linking libexpat-2.11.0-hd2095e1_0
+Linking libdeflate-1.25-hd45a770_1
+Linking giflib-5.2.2-ha257d8a_1
+Linking pthread-stubs-0.4-h7cc23a3_1004
+Linking liblzma-5.8.3-hb03c661_1
+Linking tk-8.6.13-noxft_h4845f30_101
+Linking ncurses-6.6-hdb14827_1
+Linking libxcrypt-4.4.38-h280c20c_0
+Linking libuuid-2.42.4-hcfc3c73_1
+Linking libsqlite-3.46.0-hde9e2c9_0
+Linking libnsl-2.0.1-hb9d3cd8_1
+Linking bzip2-1.0.8-hda65f42_10
+Linking yaml-0.2.7-hebe6cf0_0
+Linking libgfortran5-16.2.0-h6b99dfc_7
+Linking libstdcxx-16.2.0-h934c35e_7
+Linking libffi-3.4.6-h2dba641_1
+Linking zlib-1.2.13-h4ab18f5_6
+Linking libwebp-base-1.4.0-hd590300_0
+Linking libpng-1.6.43-h2797004_0
+Linking libjpeg-turbo-3.2.1-h7cc23a3_0
+Linking libidn2-2.3.8-h9866765_3
+Linking libdrm-2.4.129-h7cc23a3_0
+Linking xorg-fixesproto-5.0-hb9d3cd8_1003
+Linking expat-2.11.0-hd2095e1_0
+Linking libxcb-1.15-h0b41bf4_0
+Linking xz-tools-5.8.3-hb03c661_1
+Linking xz-gpl-tools-5.8.3-ha02ee65_1
+Linking liblzma-devel-5.8.3-hb03c661_1
+Linking readline-8.3-hd6e31c0_1
+Linking libgfortran-16.2.0-h69a702a_7
+Linking x265-3.5-h73f68a7_4
+Linking gmp-6.3.0-hfd2156b_3
+Linking lerc-4.3.0-he78707d_0
+Linking libstdcxx-ng-16.2.0-hdf11a46_7
+Linking p11-kit-0.24.1-hc5aa10d_0
+Linking freetype-2.12.1-h267a509_2
+Linking xorg-libx11-1.8.9-h8ee46fc_0
+Linking xz-5.8.3-ha02ee65_1
+Linking libgfortran-ng-16.2.0-h69a702a_7
+Linking mpfr-4.2.2-ha2cb11d_1
+Linking openh264-2.3.1-hcb278e6_2
+Linking icu-73.2-h59595ed_0
+Linking zstd-1.5.6-ha6fb4c9_0
+Linking svt-av1-1.4.1-hcb278e6_0
+Linking libvpx-1.13.1-h59595ed_0
+Linking aom-3.6.1-h59595ed_0
+Linking cudatoolkit-11.8.0-h4ba93d1_13
+By downloading and using the CUDA Toolkit conda packages, you accept the terms and conditions of the CUDA End User License Agreement (EULA): https://docs.nvidia.com/cuda/eula/index.html
+
+warning  libmamba [cudatoolkit-11.8.0-h4ba93d1_13] The following files were already present in the environment:
+    - lib/libcublas.so.11
+    - lib/libcublas.so.11.11.3.6
+    - lib/libcublasLt.so.11
+    - lib/libcublasLt.so.11.11.3.6
+    - lib/libcudart.so.11.0
+    - lib/libcudart.so.11.8.89
+    - lib/libcufft.so.10
+    - lib/libcufft.so.10.9.0.58
+    - lib/libcufftw.so.10
+    - lib/libcufftw.so.10.9.0.58
+    - lib/libcupti.so
+    - lib/libcupti.so.11.8
+    - lib/libcupti.so.2022.3.0
+    - lib/libcurand.so.10
+    - lib/libcusolver.so.11
+    - lib/libcusolver.so.11.4.1.48
+    - lib/libcusolverMg.so.11
+    - lib/libcusolverMg.so.11.4.1.48
+    - lib/libcusparse.so.11
+    - lib/libcusparse.so.11.7.5.86
+    - lib/libnppc.so.11
+    - lib/libnppc.so.11.8.0.86
+    - lib/libnppial.so.11
+    - lib/libnppial.so.11.8.0.86
+    - lib/libnppicc.so.11
+    - lib/libnppicc.so.11.8.0.86
+    - lib/libnppidei.so.11
+    - lib/libnppidei.so.11.8.0.86
+    - lib/libnppif.so.11
+    - lib/libnppif.so.11.8.0.86
+    - lib/libnppig.so.11
+    - lib/libnppig.so.11.8.0.86
+    - lib/libnppim.so.11
+    - lib/libnppim.so.11.8.0.86
+    - lib/libnppist.so.11
+    - lib/libnppist.so.11.8.0.86
+    - lib/libnppisu.so.11
+    - lib/libnppisu.so.11.8.0.86
+    - lib/libnppitc.so.11
+    - lib/libnppitc.so.11.8.0.86
+    - lib/libnpps.so.11
+    - lib/libnpps.so.11.8.0.86
+    - lib/libnvToolsExt.so
+    - lib/libnvToolsExt.so.1
+    - lib/libnvToolsExt.so.1.0.0
+    - lib/libnvblas.so.11
+    - lib/libnvblas.so.11.11.3.6
+    - lib/libnvjpeg.so.11
+    - lib/libnvjpeg.so.11.9.0.86
+    - lib/libnvrtc-builtins.so.11.8
+    - lib/libnvrtc-builtins.so.11.8.89
+    - lib/libnvrtc.so.11.2
+    - lib/libnvrtc.so.11.8.89
+Linking gnutls-3.7.9-hb077bed_0
+Linking fontconfig-2.14.2-h14ed4e7_0
+Linking xorg-libxext-1.3.4-h0b41bf4_2
+Linking xorg-libxfixes-5.0.3-h7f98852_1004
+Linking mpc-1.4.1-ha2cb11d_0
+Linking libxml2-2.12.7-hc051c1a_1
+Linking libtiff-4.6.0-h1dd3fc0_3
+Linking libva-2.21.0-h4ab18f5_2
+Linking libhwloc-2.11.2-default_he43201b_1000
+Linking openjpeg-2.5.2-h488ebb8_0
+Linking lcms2-2.16-hb7c19ff_0
+Linking libwebp-1.4.0-h2c329e2_0
+Linking tbb-2021.13.0-hceb3a55_1
+Linking mkl-2022.1.0-h84fe81f_915
+Linking mkl-devel-2022.1.0-ha770c72_916
+Linking libblas-3.9.0-16_linux64_mkl
+Linking liblapack-3.9.0-16_linux64_mkl
+Linking libcblas-3.9.0-16_linux64_mkl
+Linking liblapacke-3.9.0-16_linux64_mkl
+Linking blas-devel-3.9.0-16_linux64_mkl
+Linking blas-2.116-mkl
+Linking font-ttf-dejavu-sans-mono-2.37-hab24e00_0
+Linking ca-certificates-2026.11.20-hbd8a1cb_0
+Linking font-ttf-ubuntu-0.83-h77eed37_4
+Linking font-ttf-inconsolata-3.000-h77eed37_0
+Linking font-ttf-source-code-pro-2.038-h77eed37_0
+Linking python_abi-3.10-9_cp310
+Linking tzdata-2026e-h5d301ff_0
+Linking fonts-conda-forge-1-hc364b38_1
+Linking fonts-conda-ecosystem-1-0
+Linking pytorch-cuda-11.8-h7e8668a_6
+Linking openssl-3.6.5-h781a0a9_0
+Linking ffmpeg-4.4.2-gpl_hdf48244_113
+Linking python-3.10.14-hd12c33a_0_cpython
+Linking packaging-26.4-pyhc364b38_0
+Linking setuptools-84.0.0-pyh332efcf_0
+Linking wheel-0.48.0-pyhd8ed1ab_0
+Linking pip-26.2.1-pyh8b19718_0
+Linking pycparser-3.0-pyhcf101f3_0
+Linking six-1.17.0-pyhe01879c_1
+Linking pysocks-1.7.1-pyha55dd90_7
+Linking hyperframe-6.1.0-pyhd8ed1ab_0
+Linking hpack-4.2.0-pyhd8ed1ab_0
+Linking cpython-3.10.22-py310hd8ed1ab_0
+Linking pytz-2026.3.post1-pyhcf101f3_0
+Linking python-tzdata-2026.3-pyhd8ed1ab_0
+Linking certifi-2026.11.20-pyhd8ed1ab_0
+Linking idna-3.19-pyhcf101f3_0
+Linking mpmath-1.3.0-pyhd8ed1ab_1
+Linking typing_extensions-4.16.0-pyhcf101f3_0
+Linking networkx-3.4.2-pyh267e887_2
+Linking filelock-3.32.5-pyhd8ed1ab_0
+Linking tqdm-4.70.0-pyh8f84b5b_0
+Linking python-dateutil-2.9.0.post0-pyhe01879c_2
+Linking h2-4.4.1-pyhcf101f3_0
+Linking python-gil-3.10.22-hd8ed1ab_0
+Linking _python_abi3_support-1.0-hd8ed1ab_3
+Linking brotli-python-1.2.0-py310h25d4438_3
+Linking markupsafe-3.0.3-py310h3406613_1
+Linking gmpy2-2.3.1-py310haf1ad51_0
+Linking pyyaml-6.0.3-py310h3406613_1
+Linking pillow-10.3.0-py310hf73ecf8_0
+Linking numpy-2.1.2-py310hd6e36ab_0
+Linking cffi-2.0.0-py310h34a4b09_0
+Linking charset-normalizer-3.5.3-h1114479_0
+Linking pandas-2.3.3-py310h0158d43_2
+Linking zstandard-0.23.0-py310h7c4b9e2_3
+Linking jinja2-3.1.6-pyhcf101f3_1
+Linking sympy-1.13.1-pypyh2585a3b_103
+Linking urllib3-2.5.0-pyhd8ed1ab_0
+Linking requests-2.34.2-pyhcf101f3_0
+Linking pyrosetta-2024.39+release.59628fb-py310_0
+Linking pytorch-2.5.1-py3.10_cuda11.8_cudnn9.1.0_0
+Linking torchtriton-3.1.0-py310
+Linking torchvision-0.20.1-py310_cu118
+Linking torchaudio-2.5.1-py310_cu118
+
+Transaction finished
+
+
+To activate this environment, use:
+
+    mamba activate /home/xux/Desktop/AgentMCP/NucleicMCP/tool-mcps/trrosettarna2_mcp/env
+
+Or to execute a single command in this environment, use:
+
+    mamba run -p /home/xux/Desktop/AgentMCP/NucleicMCP/tool-mcps/trrosettarna2_mcp/env mycommand
+
+warning  libmamba You are using 'pip' as an additional package manager.
+    Be aware that packages installed with 'pip' are managed independently from 'conda-forge' channel.
+
+Installing pip packages: absl-py==2.1.0, biopython==1.85, dm-tree==0.1.9, einops==0.8.1, ml-collections==1.0.0, scipy==1.15.2, torch-geometric==2.6.1
+WARNING: Ignoring invalid distribution -andas (/home/xux/.local/lib/python3.10/site-packages)
+WARNING: Ignoring invalid distribution -andas (/home/xux/.local/lib/python3.10/site-packages)
+WARNING: Ignoring invalid distribution -andas (/home/xux/.local/lib/python3.10/site-packages)
+ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+boltz 2.2.1 requires click==8.1.7, which is not installed.
+boltz 2.2.1 requires pytorch-lightning==2.5.0, which is not installed.
+cattrs 25.3.0 requires exceptiongroup>=1.1.1; python_version < "3.11", which is not installed.
+ipykernel 6.27.1 requires ipython>=7.23.1, which is not installed.
+ipykernel 6.27.1 requires matplotlib-inline>=0.1, which is not installed.
+lancedb 0.4.0 requires cachetools, which is not installed.
+lancedb 0.4.0 requires click>=8.1.7, which is not installed.
+lancedb 0.4.0 requires pydantic>=1.10, which is not installed.
+metagpt 1.0.0 requires httpx==0.28.1, which is not installed.
+metagpt 1.0.0 requires ipython==8.17.2, which is not installed.
+metagpt 1.0.0 requires pydantic>=2.5.3, which is not installed.
+metagpt 1.0.0 requires redis~=5.0.0, which is not installed.
+metagpt 1.0.0 requires rich==13.6.0, which is not installed.
+metagpt 1.0.0 requires socksio~=1.0.0, which is not installed.
+metagpt 1.0.0 requires typer==0.9.0, which is not installed.
+metagpt 1.0.0 requires websockets<12.0,>=10.0, which is not installed.
+shap 0.49.1 requires cloudpickle, which is not installed.
+wandb 0.18.7 requires click!=8.0.0,>=7.1, which is not installed.
+wandb 0.18.7 requires platformdirs, which is not installed.
+xgboost 3.1.1 requires nvidia-nccl-cu12; platform_system == "Linux" and platform_machine != "aarch64", which is not installed.
+boltz 2.2.1 requires biopython==1.84, but you have biopython 1.85 which is incompatible.
+boltz 2.2.1 requires dm-tree==0.1.8, but you have dm-tree 0.1.9 which is incompatible.
+boltz 2.2.1 requires einops==0.8.0, but you have einops 0.8.1 which is incompatible.
+boltz 2.2.1 requires numpy<2.0,>=1.26, but you have numpy 2.1.2 which is incompatible.
+boltz 2.2.1 requires pyyaml==6.0.2, but you have pyyaml 6.0.3 which is incompatible.
+boltz 2.2.1 requires requests==2.32.3, but you have requests 2.34.2 which is incompatible.
+boltz 2.2.1 requires scipy==1.13.1, but you have scipy 1.15.2 which is incompatible.
+metagpt 1.0.0 requires networkx~=3.2.1, but you have networkx 3.4.2 which is incompatible.
+metagpt 1.0.0 requires numpy~=1.26.4, but you have numpy 2.1.2 which is incompatible.
+metagpt 1.0.0 requires pandas==2.1.1, but you have pandas 2.3.3 which is incompatible.
+metagpt 1.0.0 requires PyYAML==6.0.1, but you have pyyaml 6.0.3 which is incompatible.
+metagpt 1.0.0 requires scikit_learn==1.3.2, but you have scikit-learn 1.6.1 which is incompatible.
+metagpt 1.0.0 requires tqdm==4.66.2, but you have tqdm 4.70.0 which is incompatible.
+metagpt 1.0.0 requires typing-extensions==4.11.0, but you have typing-extensions 4.16.0 which is incompatible.
+EXIT:0
