@@ -30,3 +30,5 @@ __pycache__/
 .claude/
 .gemini/
 tmp/
+# stray dirs from relative output paths passed by a client
+/out_*/

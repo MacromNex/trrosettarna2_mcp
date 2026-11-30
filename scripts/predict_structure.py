@@ -49,6 +49,12 @@ def build_parser() -> argparse.ArgumentParser:
                         help="number of PyRosetta decoys (only with --pyrosetta)")
     parser.add_argument("--dcut", type=float, default=0.45,
                         help="distance-restraint cutoff (only with --pyrosetta)")
+    parser.add_argument("--gpu", type=int, default=0,
+                        help="GPU index to run on, or -1 for CPU")
+    parser.add_argument("--nrows", type=int, default=500,
+                        help="maximum number of MSA rows fed to the network")
+    parser.add_argument("--num-recycles", type=int, default=3,
+                        help="number of recycling iterations")
     parser.add_argument("--result-json", default=None,
                         help="also write the JSON summary to this path")
     return parser
@@ -60,7 +66,9 @@ def main() -> int:
     input_path = require_input(args.input)
     output_dir = prepare_output_dir(args.output)
 
-    extra = ["-i", str(input_path), "-o", str(output_dir)]
+    extra = ["-i", str(input_path), "-o", str(output_dir),
+             "-gpu", str(args.gpu), "-nrows", str(args.nrows),
+             "-nrec", str(args.num_recycles)]
     mode = "msa"
 
     if args.ss:
@@ -89,6 +97,8 @@ def main() -> int:
 
     result = {"status": "success", "mode": mode,
               "input_file": str(input_path),
+              "gpu": args.gpu, "nrows": args.nrows,
+              "num_recycles": args.num_recycles,
               "processing_time": elapsed}
     result.update(collect_outputs(output_dir))
     if args.ss:

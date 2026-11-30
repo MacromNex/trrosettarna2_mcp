@@ -1,5 +1,0 @@
-{
-  "_description": "Structure prediction under a user-supplied SS constraint (UC-005)",
-  "_script": "predict_structure.py",
-  "ss_format": "dot_bracket"
-}

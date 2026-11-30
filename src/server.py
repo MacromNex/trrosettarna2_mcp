@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-from typing import Optional
+from typing import Literal, Optional
 
 from fastmcp import FastMCP
 
@@ -35,6 +35,9 @@ logger.info(f"trRosettaRNA2 MCP server starting (scripts={SCRIPTS_DIR})")
 
 mcp = FastMCP("trRosettaRNA2")
 
+SSFormat = Literal["dot_bracket", "ct", "bpseq", "prob"]
+JobState = Literal["pending", "running", "completed", "failed", "cancelled"]
+
 # Sync tools block the client, so they carry a wall-clock ceiling. 3D folding
 # of a short RNA takes ~20 s on an A100; PyRosetta refinement is far slower,
 # which is why it is offered only in submit form.
@@ -45,13 +48,17 @@ def _structure_args(
     input_file: str,
     output_dir: str,
     ss_file: Optional[str] = None,
-    ss_format: str = "dot_bracket",
+    ss_format: SSFormat = "dot_bracket",
     pyrosetta: bool = False,
     fasta_file: Optional[str] = None,
     nmodels: int = 5,
     dcut: float = 0.45,
+    gpu: int = 0,
+    nrows: int = 500,
+    num_recycles: int = 3,
 ) -> dict:
-    args = {"input": input_file, "output": output_dir}
+    args = {"input": input_file, "output": output_dir,
+            "gpu": gpu, "nrows": nrows, "num-recycles": num_recycles}
     if ss_file:
         args["ss"] = ss_file
         args["ss-format"] = ss_format
@@ -109,7 +116,7 @@ def cancel_job(job_id: str) -> dict:
 
 
 @mcp.tool()
-def list_jobs(status: Optional[str] = None) -> dict:
+def list_jobs(status: Optional[JobState] = None) -> dict:
     """List submitted jobs, most recent first.
 
     Args:
@@ -126,6 +133,9 @@ def list_jobs(status: Optional[str] = None) -> dict:
 def predict_structure_from_msa(
     input_file: str,
     output_dir: str,
+    gpu: int = 0,
+    nrows: int = 500,
+    num_recycles: int = 3,
 ) -> dict:
     """Predict an RNA 3D structure from a multiple sequence alignment.
 
@@ -136,10 +146,13 @@ def predict_structure_from_msa(
     Args:
         input_file: Input MSA in A3M format.
         output_dir: Directory for the predicted models and pLDDT.
+        gpu: GPU index to run on, or -1 for CPU.
+        nrows: Maximum number of MSA rows fed to the network.
+        num_recycles: Number of recycling iterations.
     """
     return job_manager.run_sync(
         "predict_structure.py",
-        _structure_args(input_file, output_dir),
+        _structure_args(input_file, output_dir, gpu=gpu, nrows=nrows, num_recycles=num_recycles),
         timeout_seconds=SYNC_TIMEOUT,
     )
 
@@ -148,6 +161,9 @@ def predict_structure_from_msa(
 def predict_single_sequence_structure(
     input_file: str,
     output_dir: str,
+    gpu: int = 0,
+    nrows: int = 500,
+    num_recycles: int = 3,
 ) -> dict:
     """Predict an RNA 3D structure from a single sequence, without homologs.
 
@@ -158,10 +174,13 @@ def predict_single_sequence_structure(
     Args:
         input_file: Query sequence in A3M or FASTA format (one sequence).
         output_dir: Directory for the predicted models and pLDDT.
+        gpu: GPU index to run on, or -1 for CPU.
+        nrows: Maximum number of MSA rows fed to the network.
+        num_recycles: Number of recycling iterations.
     """
     return job_manager.run_sync(
         "predict_structure.py",
-        _structure_args(input_file, output_dir),
+        _structure_args(input_file, output_dir, gpu=gpu, nrows=nrows, num_recycles=num_recycles),
         timeout_seconds=SYNC_TIMEOUT,
     )
 
@@ -199,7 +218,10 @@ def predict_structure_with_custom_ss(
     input_file: str,
     ss_file: str,
     output_dir: str,
-    ss_format: str = "dot_bracket",
+    ss_format: SSFormat = "dot_bracket",
+    gpu: int = 0,
+    nrows: int = 500,
+    num_recycles: int = 3,
 ) -> dict:
     """Predict a 3D structure using a secondary structure you supply.
 
@@ -211,10 +233,14 @@ def predict_structure_with_custom_ss(
         ss_file: Secondary structure file.
         output_dir: Directory for the predicted models and pLDDT.
         ss_format: One of dot_bracket, ct, bpseq, prob.
+        gpu: GPU index to run on, or -1 for CPU.
+        nrows: Maximum number of MSA rows fed to the network.
+        num_recycles: Number of recycling iterations.
     """
     return job_manager.run_sync(
         "predict_structure.py",
-        _structure_args(input_file, output_dir, ss_file=ss_file, ss_format=ss_format),
+        _structure_args(input_file, output_dir, ss_file=ss_file, ss_format=ss_format,
+                        gpu=gpu, nrows=nrows, num_recycles=num_recycles),
         timeout_seconds=SYNC_TIMEOUT,
     )
 
@@ -227,6 +253,9 @@ def predict_structure_with_custom_ss(
 def submit_structure_from_msa(
     input_file: str,
     output_dir: str,
+    gpu: int = 0,
+    nrows: int = 500,
+    num_recycles: int = 3,
     job_name: Optional[str] = None,
 ) -> dict:
     """Submit MSA-based 3D structure prediction as a background job.
@@ -234,10 +263,14 @@ def submit_structure_from_msa(
     Args:
         input_file: Input MSA in A3M format.
         output_dir: Directory for the predicted models and pLDDT.
+        gpu: GPU index to run on, or -1 for CPU.
+        nrows: Maximum number of MSA rows fed to the network.
+        num_recycles: Number of recycling iterations.
         job_name: Optional label for the job.
     """
     return job_manager.submit_job(
-        "predict_structure.py", _structure_args(input_file, output_dir), job_name
+        "predict_structure.py",
+        _structure_args(input_file, output_dir, gpu=gpu, nrows=nrows, num_recycles=num_recycles), job_name
     )
 
 
@@ -245,6 +278,9 @@ def submit_structure_from_msa(
 def submit_single_sequence_structure(
     input_file: str,
     output_dir: str,
+    gpu: int = 0,
+    nrows: int = 500,
+    num_recycles: int = 3,
     job_name: Optional[str] = None,
 ) -> dict:
     """Submit single-sequence 3D structure prediction as a background job.
@@ -252,10 +288,14 @@ def submit_single_sequence_structure(
     Args:
         input_file: Query sequence in A3M or FASTA format (one sequence).
         output_dir: Directory for the predicted models and pLDDT.
+        gpu: GPU index to run on, or -1 for CPU.
+        nrows: Maximum number of MSA rows fed to the network.
+        num_recycles: Number of recycling iterations.
         job_name: Optional label for the job.
     """
     return job_manager.submit_job(
-        "predict_structure.py", _structure_args(input_file, output_dir), job_name
+        "predict_structure.py",
+        _structure_args(input_file, output_dir, gpu=gpu, nrows=nrows, num_recycles=num_recycles), job_name
     )
 
 
@@ -291,7 +331,10 @@ def submit_structure_with_custom_ss(
     input_file: str,
     ss_file: str,
     output_dir: str,
-    ss_format: str = "dot_bracket",
+    ss_format: SSFormat = "dot_bracket",
+    gpu: int = 0,
+    nrows: int = 500,
+    num_recycles: int = 3,
     job_name: Optional[str] = None,
 ) -> dict:
     """Submit constrained 3D structure prediction as a background job.
@@ -301,11 +344,15 @@ def submit_structure_with_custom_ss(
         ss_file: Secondary structure file.
         output_dir: Directory for the predicted models and pLDDT.
         ss_format: One of dot_bracket, ct, bpseq, prob.
+        gpu: GPU index to run on, or -1 for CPU.
+        nrows: Maximum number of MSA rows fed to the network.
+        num_recycles: Number of recycling iterations.
         job_name: Optional label for the job.
     """
     return job_manager.submit_job(
         "predict_structure.py",
-        _structure_args(input_file, output_dir, ss_file=ss_file, ss_format=ss_format),
+        _structure_args(input_file, output_dir, ss_file=ss_file, ss_format=ss_format,
+                        gpu=gpu, nrows=nrows, num_recycles=num_recycles),
         job_name,
     )
 
@@ -317,6 +364,9 @@ def submit_pyrosetta_refinement(
     output_dir: str,
     nmodels: int = 5,
     dcut: float = 0.45,
+    gpu: int = 0,
+    nrows: int = 500,
+    num_recycles: int = 3,
     job_name: Optional[str] = None,
 ) -> dict:
     """Submit PyRosetta restraint-based folding and energy minimisation.
@@ -331,12 +381,16 @@ def submit_pyrosetta_refinement(
         output_dir: Directory for the refined models.
         nmodels: Number of decoys to generate.
         dcut: Distance-restraint cutoff.
+        gpu: GPU index to run on, or -1 for CPU.
+        nrows: Maximum number of MSA rows fed to the network.
+        num_recycles: Number of recycling iterations.
         job_name: Optional label for the job.
     """
     return job_manager.submit_job(
         "predict_structure.py",
         _structure_args(input_file, output_dir, pyrosetta=True,
-                        fasta_file=fasta_file, nmodels=nmodels, dcut=dcut),
+                        fasta_file=fasta_file, nmodels=nmodels, dcut=dcut,
+                        gpu=gpu, nrows=nrows, num_recycles=num_recycles),
         job_name,
     )
 

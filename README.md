@@ -101,7 +101,14 @@ returns ~895,000 aligned sequences. The remaining synchronous tools carry a
 1800 s ceiling.
 
 Structure tools return the predicted PDB paths, the 2D geometry `.npz`, and
-the mean pLDDT parsed from `plddt.csv`. `predict_secondary_structure`
+the mean pLDDT parsed from `plddt.csv`.
+
+All structure tools take `gpu` (index, or `-1` for CPU; default 0), `nrows`
+(maximum MSA rows fed to the network, default 500) and `num_recycles`
+(default 3). `gpu` is what lets two predictions run at once on a multi-GPU
+host -- submit one job per device. Raise `nrows` when working from a deep
+alignment: `submit_msa_generation` can return hundreds of thousands of
+sequences and the default keeps only the first 500. `predict_secondary_structure`
 returns the base-pair probability matrix, a thresholded CT file, and the
 number of predicted pairs.
 
@@ -112,6 +119,10 @@ installation directory, resolving symlinks before any `mkdir` so a symlink
 cannot redirect a write. Widen it with `TRRNA2_ALLOWED_ROOTS` (an
 `os.pathsep`-separated list) when inputs or the RNAcentral database live
 elsewhere.
+
+Relative paths are resolved against the **MCP install directory**, not the
+client's working directory, because the job manager runs each script with
+that as its cwd. Pass absolute paths to avoid surprises.
 
 ## Directory Structure
 
@@ -127,7 +138,6 @@ elsewhere.
 │   ├── predict_secondary_structure.py  # UC-003
 │   ├── generate_msa.py                 # UC-004
 │   └── lib/                # path containment + trRNA2 runtime helpers
-├── configs/                # per-use-case default settings
 ├── examples/
 │   ├── use_case_*.py       # standalone scripts the MCP tools were derived from
 │   ├── data/               # demo MSA, FASTA, SS files

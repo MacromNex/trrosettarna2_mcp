@@ -1,4 +1,0 @@
-{
-  "_description": "3D structure prediction from an MSA (UC-001/UC-002)",
-  "_script": "predict_structure.py"
-}

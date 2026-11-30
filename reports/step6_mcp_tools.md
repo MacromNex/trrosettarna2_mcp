@@ -72,3 +72,58 @@ step 8, which (`claude_outputs/step8_output.json`) found nothing to
 document. Step 7 never ran at all. This build takes the second of the two
 options the step 6 agent offered — the MCP tools are derived from the
 verified `examples/use_case_*.py` scripts.
+
+
+---
+
+## Audit (2026-11-30)
+
+A fresh audit launched the server the way Claude Code actually does -- cwd
+set to the *project* directory rather than the MCP directory, and only the
+`env` block from `~/.claude.json` in the environment -- then exercised each
+tool and its error paths. Four defects were found and fixed.
+
+### 1. GPU selection was not exposed (functional gap)
+
+`trRNA2.predict` takes `-gpu` and defaults it to `0`. Nothing in the wrapper
+set it, so every structure prediction pinned to GPU 0: the second A100 was
+unreachable through the MCP, and two concurrent structure jobs contended for
+one device. `gpu`, `nrows` (`-nrows`) and `num_recycles` (`-nrec`) are now
+parameters on all seven structure tools and are echoed back in the result.
+
+Verified: a prediction with `gpu=1` succeeded (pLDDT 0.9137, matching the
+GPU 0 result); two jobs submitted concurrently with `gpu=0` and `gpu=1` both
+completed, with `nvidia-smi` showing 1147 MiB and 723 MiB in use on the two
+devices at the same time.
+
+`nrows` matters independently: `submit_msa_generation` can return ~895,000
+sequences and the default caps the network at the first 500.
+
+### 2. `configs/` was dead weight
+
+The six JSON files under `configs/` were referenced by no code path -- the
+`config_file` plumbing had been removed earlier when it was found to emit
+flags the scripts reject. Config files that look authoritative but change
+nothing are a trap, so they were deleted.
+
+### 3. Enum parameters were untyped strings
+
+`ss_format` and the `list_jobs` status filter were plain `str`, so the tool
+schema advertised no valid values and a typo failed late inside a
+subprocess with an argparse usage dump. Both are now `Literal`, and the
+schema carries the enums.
+
+### 4. Relative output paths land in the install directory
+
+A client passing `output_dir="out_rel"` gets `<mcp_root>/out_rel`, because
+the job manager runs scripts with the MCP root as cwd -- not an escape (the
+containment check still holds) but surprising, and it litters the working
+tree. Documented in the README, and `/out_*/` added to `.gitignore`.
+
+### Confirmed sound
+
+- Launch from an unrelated cwd with only the registered env block: 15 tools.
+- `/etc/passwd` as input and `/tmp/evil` as output: rejected by containment.
+- Missing input file: clean failure, job marked `failed`.
+- Unknown job id: `Unknown job: <id>`; `../../etc` as a job id:
+  `Invalid job id`.
