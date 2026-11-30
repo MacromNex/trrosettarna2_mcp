@@ -1,0 +1,36 @@
+{
+  "mcp_name": "trrosettarna2_mcp",
+  "image": "trrosettarna2_mcp:latest",
+  "image_size": "10GB",
+  "gpu": true,
+  "docker_args": ["--gpus", "all", "--ipc=host"],
+  "docker_volumes": [
+    "/path/to/env/lib/python3.10/site-packages/pyrosetta:/app/env/lib/python3.10/site-packages/pyrosetta:ro  (optional, licensed PyRosetta; required for all 3D tools, see known_issues)",
+    "/path/to/rnacentral_db:/path/to/rnacentral_db:ro  (optional, ~32 GB RNAcentral database for submit_msa_generation)"
+  ],
+  "weights_baked": [
+    "params_trRNA2.tar.bz2 (yanglab.qd.sdu.edu.cn) -> /app/examples/models/params: models/model_1.pth.tar, models_ss/model_{1,2,3}_finetune.pth.tar, config/, config_ss/ (sha256-verified)"
+  ],
+  "smoke_test": {
+    "initialize": "pass",
+    "tools_list": 15,
+    "sync_call": {
+      "tool": "predict_secondary_structure",
+      "result": "pass",
+      "evidence": "seq.a3m (49 nt, 19 MSA rows) -> ss.ct with n_base_pairs 23 on cuda:0, 3 trRNA2-SS models, 3.45 s"
+    },
+    "async_job": {"tool": "submit_secondary_structure", "result": "pass"},
+    "with_pyrosetta_mount": {
+      "submit_single_sequence_structure": "pass: model_1_relaxed200.pdb + model_1_unrelaxed.pdb, plddt_mean 0.92, 21.6 s",
+      "predict_structure.py --pyrosetta --nmodels 1": "pass: model_1_pyrosetta.pdb, plddt_mean 0.92, 1225 s (CPU-bound PyRosetta folding)"
+    }
+  },
+  "known_issues": [
+    "PyRosetta is not baked (license). Upstream trRNA2.predict defaults to -relax_steps 200 (repo/trRosettaRNA2/trRNA2/predict.py:45-48), which imports pyrosetta via trRNA2/folding/refine.py, and the MCP never overrides it. So every 3D tool (predict_structure_from_msa, predict_single_sequence_structure, predict_structure_with_custom_ss and their submit_* forms) needs PyRosetta: without the mount they write model_1_unrelaxed.pdb, model_1_2D.npz and plddt.csv, then fail with \"ModuleNotFoundError: No module named 'pyrosetta'\" and report status error. predict_secondary_structure / submit_secondary_structure work without it. With a Python 3.10 PyRosetta package mounted at /app/env/lib/python3.10/site-packages/pyrosetta (its rpath then resolves libz/libstdc++ from /app/env/lib), all 3D tools and submit_pyrosetta_refinement work (verified with the local env's pyrosetta 2024.39).",
+    "submit_msa_generation needs the RNAcentral database (~32 GB, not bundled) mounted and passed as `database`; not tested. The vendored BLAST/Infernal binaries in repo/trRosettaRNA2/scripts/{bin,utils} are committed without +x, so the image chmods them.",
+    "scripts/lib/path_utils.py only accepts paths under TRRNA2_ALLOWED_ROOTS (default: the MCP root = /app). The image sets TRRNA2_ALLOWED_ROOTS=/ so mounted `pwd` paths are accepted; the container's mounts are the boundary.",
+    "PyRosetta mode writes init.pdb / init_basic.pdb into the cwd (repo/trRosettaRNA2, trRNA2/folding/utils_ros.py:88-91), so /app/repo/trRosettaRNA2 is world-writable in the image; concurrent PyRosetta jobs share those scratch files (upstream behavior).",
+    "The sync tools return {status: success, job_status: ...}; the job manager's get_job_status also uses status=success with the real state in job_status (older harness versions misread this)."
+  ],
+  "status": "partial"
+}

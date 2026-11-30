@@ -5,6 +5,42 @@ learning RNA 3D structure prediction protocol. From a multiple sequence
 alignment (MSA) it predicts secondary structure, then end-to-end 3D
 structure, with optional PyRosetta energy-minimisation refinement.
 
+## Quick Start with Docker
+
+### Approach 1: Pull Pre-built Image from GitHub
+```bash
+docker pull ghcr.io/macromnex/trrosettarna2_mcp:latest
+claude mcp add trrosettarna2 -- docker run -i --rm --user `id -u`:`id -g` --gpus all --ipc=host -v `pwd`:`pwd` ghcr.io/macromnex/trrosettarna2_mcp:latest
+```
+
+### Approach 2: Build Docker Image Locally
+```bash
+git clone https://github.com/MacromNex/trrosettarna2_mcp.git
+cd trrosettarna2_mcp
+docker build -t trrosettarna2_mcp:latest .
+claude mcp add trrosettarna2 -- docker run -i --rm --user `id -u`:`id -g` --gpus all --ipc=host -v `pwd`:`pwd` trrosettarna2_mcp:latest
+```
+
+**Note:** Run from your project directory; `` `pwd` `` is mounted so the server can read your inputs and write outputs.
+Use absolute paths under that directory for input and output files.
+
+**PyRosetta (license required, not in the image).** The trRosettaRNA2 weights are baked in, and
+`predict_secondary_structure` works out of the box. Every 3D tool, however, runs PyRosetta
+relaxation after folding (upstream default `-relax_steps 200`), and `submit_pyrosetta_refinement`
+needs PyRosetta too. Without it the 3D tools write `model_1_unrelaxed.pdb`, `model_1_2D.npz` and
+`plddt.csv` and then report an error (`No module named 'pyrosetta'`). If you hold a PyRosetta
+license, mount a Python 3.10 PyRosetta package (e.g. from `conda install -c https://conda.rosettacommons.org pyrosetta`)
+into the image's env:
+```bash
+-v /path/to/env/lib/python3.10/site-packages/pyrosetta:/app/env/lib/python3.10/site-packages/pyrosetta:ro
+```
+Add it before the image name in the `claude mcp add ... docker run` command.
+
+**MSA generation** needs the RNAcentral database (~32 GB, see below). Mount its directory and pass the
+mounted path as `database`, e.g. `-v /data/rnacentral:/data/rnacentral:ro`.
+
+In the container `TRRNA2_ALLOWED_ROOTS=/`, so any mounted path is accepted.
+
 ## Quick Start
 
 ### Prerequisites
