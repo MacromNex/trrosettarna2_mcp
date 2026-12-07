@@ -58,6 +58,7 @@ class JobManager:
             jobs_dir or self.script_root / "jobs", create=True
         )
         self._running: dict[str, subprocess.Popen] = {}
+        self._adopted: dict[str, int] = {}
         self._lock = threading.RLock()
         self._recover_interrupted_jobs()
         logger.info(f"trRosettaRNA2 job manager ready (jobs_dir={self.jobs_dir})")
@@ -67,6 +68,35 @@ class JobManager:
     @staticmethod
     def _now() -> str:
         return datetime.now().astimezone().isoformat(timespec="seconds")
+
+    @staticmethod
+    def _process_start_ticks(pid: int) -> int | None:
+        """Return the Linux /proc starttime used to detect PID reuse."""
+        try:
+            stat = Path(f"/proc/{pid}/stat").read_text()
+            fields = stat.rsplit(")", 1)[1].strip().split()
+            return int(fields[19])
+        except (IndexError, OSError, ValueError):
+            return None
+
+    @classmethod
+    def _process_alive(cls, pid: int, start_ticks: int | None = None) -> bool:
+        try:
+            os.kill(pid, 0)
+        except OSError:
+            return False
+        try:
+            stat = Path(f"/proc/{pid}/stat").read_text()
+            fields = stat.rsplit(")", 1)[1].strip().split()
+            if fields and fields[0] == "Z":
+                return False
+        except (IndexError, OSError):
+            pass
+        if start_ticks is not None:
+            current = cls._process_start_ticks(pid)
+            if current is not None and current != start_ticks:
+                return False
+        return True
 
     def _job_dir(self, job_id: str) -> Path:
         validate_job_id(job_id)
@@ -83,6 +113,15 @@ class JobManager:
             temporary.write_text(json.dumps(metadata, indent=2))
             temporary.replace(job_dir / "metadata.json")
 
+    def _update_metadata(self, job_id: str, **updates: Any) -> dict[str, Any] | None:
+        with self._lock:
+            metadata = self._load_metadata(job_id)
+            if metadata is None:
+                return None
+            metadata.update(updates)
+            self._save_metadata(job_id, metadata)
+            return metadata
+
     def _load_metadata(self, job_id: str) -> dict[str, Any] | None:
         path = self._job_dir(job_id) / "metadata.json"
         if not path.is_file():
@@ -93,7 +132,7 @@ class JobManager:
             return None
 
     def _recover_interrupted_jobs(self) -> None:
-        """Mark jobs left RUNNING by a previous server process as failed."""
+        """Re-adopt live detached children or finalize stale jobs."""
         for job_dir in self.jobs_dir.glob("*/"):
             metadata = self._load_metadata(job_dir.name)
             if not metadata:
@@ -101,18 +140,72 @@ class JobManager:
             if metadata.get("status") not in {JobStatus.PENDING.value, JobStatus.RUNNING.value}:
                 continue
             pid = metadata.get("child_pid")
-            alive = False
-            if pid:
-                try:
-                    os.kill(int(pid), 0)
-                    alive = True
-                except (OSError, ValueError):
-                    alive = False
-            if not alive:
+            start_ticks = metadata.get("child_start_ticks")
+            if pid and self._process_alive(int(pid), start_ticks):
+                self._adopt_job(job_dir.name, int(pid), start_ticks, metadata)
+                continue
+
+            result_file = job_dir / "result.json"
+            if result_file.is_file():
+                metadata["status"] = JobStatus.COMPLETED.value
+                metadata["completed_at"] = self._now()
+            else:
                 metadata["status"] = JobStatus.FAILED.value
                 metadata["error"] = "Interrupted by a server restart"
                 metadata["completed_at"] = self._now()
-                self._save_metadata(job_dir.name, metadata)
+            self._save_metadata(job_dir.name, metadata)
+
+    def _adopt_job(
+        self,
+        job_id: str,
+        pid: int,
+        start_ticks: int | None,
+        metadata: dict[str, Any],
+    ) -> None:
+        pgid = int(metadata.get("child_pgid") or pid)
+        with self._lock:
+            self._adopted[job_id] = pgid
+        metadata["child_pgid"] = pgid
+        metadata["child_start_ticks"] = start_ticks
+        self._save_metadata(job_id, metadata)
+        thread = threading.Thread(
+            target=self._monitor_adopted,
+            args=(job_id, pid, start_ticks, pgid),
+            daemon=True,
+        )
+        thread.start()
+        if metadata.get("cancel_requested"):
+            self._terminate_pgid(pgid, pid)
+
+    def _monitor_adopted(
+        self,
+        job_id: str,
+        pid: int,
+        start_ticks: int | None,
+        pgid: int,
+    ) -> None:
+        while self._process_alive(pid, start_ticks):
+            time.sleep(1.0)
+        with self._lock:
+            self._adopted.pop(job_id, None)
+            metadata = self._load_metadata(job_id)
+            if metadata is None:
+                return
+            if metadata.get("status") in {
+                JobStatus.COMPLETED.value,
+                JobStatus.FAILED.value,
+                JobStatus.CANCELLED.value,
+            }:
+                return
+            if metadata.get("cancel_requested"):
+                metadata["status"] = JobStatus.CANCELLED.value
+            elif (self._job_dir(job_id) / "result.json").is_file():
+                metadata["status"] = JobStatus.COMPLETED.value
+            else:
+                metadata["status"] = JobStatus.FAILED.value
+                metadata["error"] = "Detached job process ended without result.json"
+            metadata["completed_at"] = self._now()
+            self._save_metadata(job_id, metadata)
 
     def _command_for(self, script: Path, args: dict[str, Any]) -> list[str]:
         python_exe = Path(
@@ -162,6 +255,8 @@ class JobManager:
             "completed_at": None,
             "error": None,
             "child_pid": None,
+            "child_pgid": None,
+            "child_start_ticks": None,
             "cancel_requested": False,
         }
         self._save_metadata(job_id, metadata)
@@ -210,52 +305,103 @@ class JobManager:
         metadata = self._load_metadata(job_id) or {}
         log_file = job_dir / "job.log"
         result_path = job_dir / "result.json"
+        process: subprocess.Popen | None = None
         try:
+            if metadata.get("cancel_requested") or metadata.get("status") == JobStatus.CANCELLED.value:
+                self._finalize_job(job_id, JobStatus.CANCELLED.value)
+                return
+
             command = self._command_for(script, args)
             env = dict(os.environ)
             env["PYTHONNOUSERSITE"] = "1"
             env["TRRNA2_RESULT_PATH"] = str(result_path)
-            metadata.update({
-                "status": JobStatus.RUNNING.value,
-                "started_at": self._now(),
-                "command": command,
-            })
-            self._save_metadata(job_id, metadata)
 
-            with log_file.open("w") as log:
-                process = subprocess.Popen(
-                    command, cwd=self.script_root, env=env,
-                    stdout=log, stderr=subprocess.STDOUT,
-                    start_new_session=True,
-                )
-                with self._lock:
-                    self._running[job_id] = process
-                metadata["child_pid"] = process.pid
+            with self._lock:
+                metadata = self._load_metadata(job_id) or metadata
+                if metadata.get("cancel_requested") or metadata.get("status") == JobStatus.CANCELLED.value:
+                    metadata["status"] = JobStatus.CANCELLED.value
+                    metadata["completed_at"] = self._now()
+                    self._save_metadata(job_id, metadata)
+                    return
+                with log_file.open("w") as log:
+                    process = subprocess.Popen(
+                        command, cwd=self.script_root, env=env,
+                        stdout=log, stderr=subprocess.STDOUT,
+                        start_new_session=True,
+                    )
+                self._running[job_id] = process
+                metadata.update({
+                    "status": JobStatus.RUNNING.value,
+                    "started_at": self._now(),
+                    "command": command,
+                    "child_pid": process.pid,
+                    "child_pgid": os.getpgid(process.pid),
+                    "child_start_ticks": self._process_start_ticks(process.pid),
+                    "error": None,
+                })
                 self._save_metadata(job_id, metadata)
-                try:
-                    returncode = process.wait(timeout=timeout_seconds)
-                except subprocess.TimeoutExpired:
-                    self._terminate(process)
-                    returncode = -1
-                    metadata["error"] = f"Timed out after {timeout_seconds}s"
 
-            metadata = {**(self._load_metadata(job_id) or metadata)}
-            metadata["completed_at"] = self._now()
-            metadata["returncode"] = returncode
-            if metadata.get("cancel_requested"):
-                metadata["status"] = JobStatus.CANCELLED.value
+            try:
+                returncode = process.wait(timeout=timeout_seconds)
+                timeout_error = None
+            except subprocess.TimeoutExpired:
+                self._terminate(process)
+                returncode = -1
+                timeout_error = f"Timed out after {timeout_seconds}s"
+
+            latest = self._load_metadata(job_id) or metadata
+            if latest.get("cancel_requested"):
+                self._finalize_job(job_id, JobStatus.CANCELLED.value)
             elif returncode == 0:
-                metadata["status"] = JobStatus.COMPLETED.value
+                self._finalize_job(job_id, JobStatus.COMPLETED.value, returncode=returncode)
             else:
-                metadata["status"] = JobStatus.FAILED.value
-                metadata.setdefault("error", f"Process exited with code {returncode}")
+                self._finalize_job(
+                    job_id,
+                    JobStatus.FAILED.value,
+                    error=timeout_error or f"Process exited with code {returncode}",
+                    returncode=returncode,
+                )
         except Exception as exc:  # noqa: BLE001 - surfaced to the caller as job state
-            metadata["status"] = JobStatus.FAILED.value
-            metadata["error"] = f"{type(exc).__name__}: {exc}"
-            metadata["completed_at"] = self._now()
+            if process is not None and process.poll() is None:
+                self._terminate(process)
+            self._finalize_job(
+                job_id,
+                JobStatus.FAILED.value,
+                error=f"{type(exc).__name__}: {exc}",
+            )
         finally:
             with self._lock:
                 self._running.pop(job_id, None)
+
+    def _finalize_job(
+        self,
+        job_id: str,
+        status: str,
+        *,
+        error: str | None = None,
+        returncode: int | None = None,
+    ) -> None:
+        with self._lock:
+            metadata = self._load_metadata(job_id)
+            if metadata is None:
+                return
+            current = metadata.get("status")
+            if status != JobStatus.CANCELLED.value and current in {
+                JobStatus.COMPLETED.value,
+                JobStatus.FAILED.value,
+                JobStatus.CANCELLED.value,
+            }:
+                return
+            if metadata.get("cancel_requested"):
+                status = JobStatus.CANCELLED.value
+            metadata["status"] = status
+            metadata["completed_at"] = self._now()
+            if returncode is not None:
+                metadata["returncode"] = returncode
+            if error is not None:
+                metadata["error"] = error
+            elif status == JobStatus.CANCELLED.value:
+                metadata["error"] = "Cancelled by user request"
             self._save_metadata(job_id, metadata)
 
     @staticmethod
@@ -271,6 +417,28 @@ class JobManager:
                 os.killpg(os.getpgid(process.pid), signal.SIGKILL)
             except (OSError, ProcessLookupError):
                 process.kill()
+
+    @classmethod
+    def _terminate_pgid(cls, pgid: int, pid: int) -> None:
+        try:
+            os.killpg(pgid, signal.SIGTERM)
+        except (OSError, ProcessLookupError):
+            try:
+                os.kill(pid, signal.SIGTERM)
+            except (OSError, ProcessLookupError):
+                return
+        deadline = time.monotonic() + 15
+        while time.monotonic() < deadline:
+            if not cls._process_alive(pid):
+                return
+            time.sleep(0.1)
+        try:
+            os.killpg(pgid, signal.SIGKILL)
+        except (OSError, ProcessLookupError):
+            try:
+                os.kill(pid, signal.SIGKILL)
+            except (OSError, ProcessLookupError):
+                pass
 
     # ------------------------------------------------------------- inspection
 
@@ -327,19 +495,36 @@ class JobManager:
                 "total_lines": len(lines)}
 
     def cancel_job(self, job_id: str) -> dict[str, Any]:
-        metadata = self._load_metadata(job_id)
-        if metadata is None:
-            return {"status": "error", "error": f"Unknown job: {job_id}"}
-        if metadata.get("status") not in {JobStatus.PENDING.value, JobStatus.RUNNING.value}:
-            return {"status": "success", "job_id": job_id,
-                    "message": f"Job already {metadata.get('status')}"}
-        metadata["cancel_requested"] = True
-        self._save_metadata(job_id, metadata)
         with self._lock:
+            metadata = self._load_metadata(job_id)
+            if metadata is None:
+                return {"status": "error", "error": f"Unknown job: {job_id}"}
+            status = metadata.get("status")
+            if status not in {JobStatus.PENDING.value, JobStatus.RUNNING.value}:
+                return {"status": "success", "job_id": job_id,
+                        "message": f"Job already {status}"}
+            metadata["cancel_requested"] = True
+            if status == JobStatus.PENDING.value and not metadata.get("child_pid"):
+                metadata["status"] = JobStatus.CANCELLED.value
+                metadata["completed_at"] = self._now()
+                metadata["error"] = "Cancelled before start"
+                self._save_metadata(job_id, metadata)
+                return {"status": "success", "job_id": job_id,
+                        "job_status": JobStatus.CANCELLED.value,
+                        "message": "Cancelled before start"}
+            self._save_metadata(job_id, metadata)
             process = self._running.get(job_id)
+            pgid = self._adopted.get(job_id) or metadata.get("child_pgid")
+            pid = metadata.get("child_pid")
+
         if process is not None:
             self._terminate(process)
-        return {"status": "success", "job_id": job_id, "message": "Cancellation requested"}
+        elif pid and pgid:
+            self._terminate_pgid(int(pgid), int(pid))
+        self._finalize_job(job_id, JobStatus.CANCELLED.value)
+        return {"status": "success", "job_id": job_id,
+                "job_status": JobStatus.CANCELLED.value,
+                "message": "Cancellation completed"}
 
     def list_jobs(self, status: str | None = None) -> dict[str, Any]:
         jobs = []
