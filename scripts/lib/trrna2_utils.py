@@ -27,6 +27,13 @@ DATA_DIR = MCP_ROOT / "examples" / "data"
 SS_FORMATS = ("dot_bracket", "ct", "bpseq", "prob")
 
 
+def default_pyrosetta_tmpdir() -> Path:
+    """Return a data-root tmpdir when the caller does not provide one."""
+    root = os.environ.get("TRRNA2_TMP_ROOT")
+    base = Path(root) if root else MCP_ROOT / "tmp"
+    return base / "pyrosetta"
+
+
 def interpreter() -> str:
     """Python used for the trRNA2 subprocess (this script's own interpreter)."""
     return os.environ.get("TRRNA2_PYTHON", sys.executable)

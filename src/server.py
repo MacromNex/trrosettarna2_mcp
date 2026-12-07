@@ -23,6 +23,7 @@ sys.path.insert(0, str(SCRIPT_DIR))
 sys.path.insert(0, str(SCRIPTS_DIR))
 
 from jobs.manager import job_manager  # noqa: E402
+from lib.trrna2_utils import default_pyrosetta_tmpdir  # noqa: E402
 
 try:
     from loguru import logger
@@ -56,6 +57,7 @@ def _structure_args(
     gpu: int = 0,
     nrows: int = 500,
     num_recycles: int = 3,
+    tmpdir: Optional[str] = None,
 ) -> dict:
     args = {"input": input_file, "output": output_dir,
             "gpu": gpu, "nrows": nrows, "num-recycles": num_recycles}
@@ -67,6 +69,7 @@ def _structure_args(
         args["fasta"] = fasta_file
         args["nmodels"] = nmodels
         args["dcut"] = dcut
+        args["tmpdir"] = str(tmpdir or default_pyrosetta_tmpdir())
     return args
 
 
@@ -368,6 +371,7 @@ def submit_pyrosetta_refinement(
     nrows: int = 500,
     num_recycles: int = 3,
     job_name: Optional[str] = None,
+    tmpdir: Optional[str] = None,
 ) -> dict:
     """Submit PyRosetta restraint-based folding and energy minimisation.
 
@@ -385,12 +389,14 @@ def submit_pyrosetta_refinement(
         nrows: Maximum number of MSA rows fed to the network.
         num_recycles: Number of recycling iterations.
         job_name: Optional label for the job.
+        tmpdir: Optional scratch directory; defaults to a data-root tmp path.
     """
     return job_manager.submit_job(
         "predict_structure.py",
         _structure_args(input_file, output_dir, pyrosetta=True,
                         fasta_file=fasta_file, nmodels=nmodels, dcut=dcut,
-                        gpu=gpu, nrows=nrows, num_recycles=num_recycles),
+                        gpu=gpu, nrows=nrows, num_recycles=num_recycles,
+                        tmpdir=tmpdir),
         job_name,
     )
 

@@ -25,6 +25,7 @@ from lib.path_utils import validate_shell_safe_path  # noqa: E402
 from lib.trrna2_utils import (  # noqa: E402
     SS_FORMATS,
     collect_outputs,
+    default_pyrosetta_tmpdir,
     emit_result,
     normalize_ct_to_prob,
     prepare_output_dir,
@@ -48,6 +49,8 @@ def build_parser() -> argparse.ArgumentParser:
                         help="run PyRosetta restraint-based folding and energy minimisation")
     parser.add_argument("--fasta", default=None,
                         help="query sequence in FASTA format (required with --pyrosetta)")
+    parser.add_argument("--tmpdir", default=None,
+                        help="PyRosetta scratch directory; defaults to a data-root tmp path")
     parser.add_argument("--nmodels", type=int, default=5,
                         help="number of PyRosetta decoys (only with --pyrosetta)")
     parser.add_argument("--dcut", type=float, default=0.45,
@@ -95,8 +98,11 @@ def main() -> int:
         if not args.fasta:
             raise SystemExit("--pyrosetta requires --fasta (the query sequence)")
         fasta_path = require_input(args.fasta)
+        tmpdir = prepare_output_dir(args.tmpdir or default_pyrosetta_tmpdir())
+        validate_shell_safe_path(tmpdir)
         extra += ["-pyrosetta", "-fas", str(fasta_path),
-                  "-nm", str(args.nmodels), "-dcut", str(args.dcut)]
+                  "-nm", str(args.nmodels), "-dcut", str(args.dcut),
+                  "-tmp", str(tmpdir)]
         mode = "pyrosetta"
 
     started = time.time()
