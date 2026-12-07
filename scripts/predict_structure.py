@@ -21,15 +21,17 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from lib.path_utils import validate_shell_safe_path  # noqa: E402
 from lib.trrna2_utils import (  # noqa: E402
     SS_FORMATS,
     collect_outputs,
     emit_result,
+    normalize_ct_to_prob,
     prepare_output_dir,
+    query_length,
     require_input,
     run_predict,
 )
-from lib.path_utils import validate_shell_safe_path  # noqa: E402
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -73,10 +75,20 @@ def main() -> int:
              "-gpu", str(args.gpu), "-nrows", str(args.nrows),
              "-nrec", str(args.num_recycles)]
     mode = "msa"
+    ct_temp: Path | None = None
 
     if args.ss:
         ss_path = require_input(args.ss)
-        extra += ["-ss", str(ss_path), "-ss_fmt", args.ss_format]
+        ss_format = args.ss_format
+        if ss_format == "ct":
+            ct_temp = output_dir / ".audit_ct_prob.txt"
+            ss_path = normalize_ct_to_prob(
+                ss_path,
+                query_length(input_path),
+                ct_temp,
+            )
+            ss_format = "prob"
+        extra += ["-ss", str(ss_path), "-ss_fmt", ss_format]
         mode = "custom_ss"
 
     if args.pyrosetta:
@@ -88,8 +100,12 @@ def main() -> int:
         mode = "pyrosetta"
 
     started = time.time()
-    returncode = run_predict(extra)
-    elapsed = time.time() - started
+    try:
+        returncode = run_predict(extra)
+        elapsed = time.time() - started
+    finally:
+        if ct_temp is not None:
+            ct_temp.unlink(missing_ok=True)
 
     if returncode != 0:
         emit_result({"status": "error",

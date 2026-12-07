@@ -15,6 +15,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import numpy as np
+
 from .path_utils import resolve_allowed_directory, resolve_allowed_path
 
 MCP_ROOT = Path(__file__).resolve().parents[2]
@@ -99,6 +101,57 @@ def prepare_output_dir(path: str | Path) -> Path:
 
 def require_input(path: str | Path) -> Path:
     return resolve_allowed_path(path, must_exist=True)
+
+
+def query_length(path: str | Path) -> int:
+    """Return the aligned query length from the first sequence record."""
+    with Path(path).open() as handle:
+        for line in handle:
+            if line.startswith(">") or not line.strip():
+                continue
+            sequence = line.strip()
+            return sum(1 for char in sequence if char.isalpha() and char.isupper())
+    raise ValueError(f"No query sequence found: {path}")
+
+
+def normalize_ct_to_prob(ct_path: str | Path, expected_length: int, output_path: str | Path) -> Path:
+    """Convert CT constraints to an upper-triangular probability matrix."""
+    source = Path(ct_path)
+    destination = Path(output_path)
+    lines = [line.strip() for line in source.read_text().splitlines() if line.strip()]
+    if not lines:
+        raise ValueError(f"Empty CT file: {source}")
+    try:
+        declared_length = int(lines[0].split()[0])
+    except (IndexError, ValueError) as exc:
+        raise ValueError(f"Invalid CT header: {source}") from exc
+    if declared_length != expected_length:
+        raise ValueError(
+            f"CT length {declared_length} does not match query length {expected_length}"
+        )
+
+    matrix = np.zeros((expected_length, expected_length), dtype=np.float32)
+    for line in lines[1:]:
+        fields = line.split()
+        if len(fields) < 6 or not fields[0].isdigit():
+            continue
+        try:
+            index = int(fields[0])
+            partner = int(fields[4])
+        except ValueError as exc:
+            raise ValueError(f"Invalid CT row: {line!r}") from exc
+        if partner <= 0:
+            continue
+        if not (1 <= index <= expected_length and 1 <= partner <= expected_length):
+            raise ValueError(f"CT pair index out of range: {index}-{partner}")
+        if index == partner:
+            raise ValueError(f"CT self-pair is invalid: {index}")
+        left, right = sorted((index, partner))
+        matrix[left - 1, right - 1] = 1.0
+
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    np.savetxt(destination, matrix, fmt="%.0f")
+    return destination
 
 
 def emit_result(result: dict[str, Any], result_json: str | None) -> None:
