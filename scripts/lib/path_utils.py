@@ -47,6 +47,16 @@ def resolve_allowed_path(
     return resolved
 
 
+def _reject_symlink_descendants(root: Path) -> None:
+    """Reject child symlinks that could redirect fixed output names outside root."""
+    for directory, dirnames, filenames in os.walk(root, followlinks=False):
+        parent = Path(directory)
+        for name in dirnames + filenames:
+            child = parent / name
+            if child.is_symlink():
+                raise ValueError(f"Symlink is not allowed in output directory: {child}")
+
+
 def resolve_allowed_directory(
     path,
     *,
@@ -63,4 +73,6 @@ def resolve_allowed_directory(
         raise ValueError(f"Path is outside allowed roots: {candidate}")
     if create:
         candidate.mkdir(parents=True, exist_ok=True)
-    return resolve_allowed_path(candidate, roots=roots, must_exist=candidate.exists())
+    resolved = resolve_allowed_path(candidate, roots=roots, must_exist=candidate.exists())
+    _reject_symlink_descendants(resolved)
+    return resolved
