@@ -53,15 +53,22 @@ In the container `TRRNA2_ALLOWED_ROOTS=/`, so any mounted path is accepted.
 ```bash
 # From this MCP's root directory
 
-# 1. Create the conda environment from the upstream environment.yml
+# 1. Fetch the pinned upstream source used by the MCP
+mkdir -p repo
+git clone https://github.com/YangLab-SDU/trRosettaRNA2.git repo/trRosettaRNA2
+git -C repo/trRosettaRNA2 fetch --depth 1 origin 72d49c7a1650851fa1b2353802ffca05d90958f3
+git -C repo/trRosettaRNA2 checkout --detach 72d49c7a1650851fa1b2353802ffca05d90958f3
+
+# 2. Create the conda environment from the upstream environment.yml
 mamba env create -f repo/trRosettaRNA2/environment.yml -p ./env -y
 
-# 2. Download and extract the pretrained weights (~111 MB extracted)
+# 3. Download and extract the pretrained weights (~111 MB extracted)
+mkdir -p examples/models
 wget http://yanglab.qd.sdu.edu.cn/trRosettaRNA/download/params_trRNA2.tar.bz2
 tar -jxvf params_trRNA2.tar.bz2
 mv params examples/models/params
 
-# 3. Install MCP server and missing runtime dependencies into the same env.
+# 4. Install MCP server and missing runtime dependencies into the same env.
 #    PYTHONNOUSERSITE=1 and --no-user are required: without them pip treats
 #    packages found in ~/.local/lib/python3.10/site-packages as satisfied and
 #    installs nothing, leaving the env broken for any isolated run.

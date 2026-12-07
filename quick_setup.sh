@@ -10,29 +10,55 @@ echo "=========================================="
 
 cd "$(dirname "$0")"
 
-echo ""
-echo "[Step 1/5] Creating the conda environment from the upstream environment.yml..."
-
-(command -v mamba >/dev/null 2>&1 && mamba env create -f repo/trRosettaRNA2/environment.yml -p ./env -y) || (command -v conda >/dev/null 2>&1 && conda env create -f repo/trRosettaRNA2/environment.yml -p ./env -y) || (echo "Error: Neither mamba nor conda found; this MCP requires conda/mamba to resolve environment.yml (torch, pyrosetta, cudatoolkit)" && exit 1)
+UPSTREAM_DIR=repo/trRosettaRNA2
+TRRNA2_COMMIT=72d49c7a1650851fa1b2353802ffca05d90958f3
 
 echo ""
-echo "[Step 2/5] Downloading pretrained model weights..."
+echo "[Step 1/6] Preparing the pinned upstream trRosettaRNA2 repository..."
+if ! command -v git >/dev/null 2>&1; then
+  echo "Error: git is required to fetch the pinned trRosettaRNA2 source"
+  exit 1
+fi
+if [ ! -d "$UPSTREAM_DIR/.git" ]; then
+  if [ -e "$UPSTREAM_DIR" ]; then
+    echo "Error: $UPSTREAM_DIR exists but is not a git checkout; move it aside and retry"
+    exit 1
+  fi
+  mkdir -p repo
+  git clone https://github.com/YangLab-SDU/trRosettaRNA2.git "$UPSTREAM_DIR"
+fi
+if [ "$(git -C "$UPSTREAM_DIR" rev-parse HEAD)" != "$TRRNA2_COMMIT" ]; then
+  git -C "$UPSTREAM_DIR" fetch --depth 1 origin "$TRRNA2_COMMIT"
+  git -C "$UPSTREAM_DIR" checkout --detach "$TRRNA2_COMMIT"
+fi
+if [ "$(git -C "$UPSTREAM_DIR" rev-parse HEAD)" != "$TRRNA2_COMMIT" ]; then
+  echo "Error: upstream checkout does not match $TRRNA2_COMMIT"
+  exit 1
+fi
+
+echo ""
+echo "[Step 2/6] Creating the conda environment from the upstream environment.yml..."
+
+(command -v mamba >/dev/null 2>&1 && mamba env create -f "$UPSTREAM_DIR/environment.yml" -p ./env -y) || (command -v conda >/dev/null 2>&1 && conda env create -f "$UPSTREAM_DIR/environment.yml" -p ./env -y) || (echo "Error: Neither mamba nor conda found; this MCP requires conda/mamba to resolve environment.yml (torch, pyrosetta, cudatoolkit)" && exit 1)
+
+echo ""
+echo "[Step 3/6] Downloading pretrained model weights..."
 
 wget http://yanglab.qd.sdu.edu.cn/trRosettaRNA/download/params_trRNA2.tar.bz2
 
 echo ""
-echo "[Step 3/5] Extracting model weights..."
+echo "[Step 4/6] Extracting model weights..."
 
 tar -jxvf params_trRNA2.tar.bz2
 
 echo ""
-echo "[Step 4/5] Installing model weights..."
+echo "[Step 5/6] Installing model weights..."
 
 mkdir -p examples/models
 mv params examples/models/params
 
 echo ""
-echo "[Step 5/5] Installing MCP server and missing runtime dependencies..."
+echo "[Step 6/6] Installing MCP server and missing runtime dependencies..."
 # PYTHONNOUSERSITE=1 and --no-user are required. Without them pip treats
 # packages found in ~/.local/lib/pythonX.Y/site-packages as already satisfied
 # and installs nothing, leaving ./env unable to run trRNA2.predict in
