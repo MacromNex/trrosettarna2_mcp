@@ -154,6 +154,16 @@ def normalize_ct_to_prob(ct_path: str | Path, expected_length: int, output_path:
     return destination
 
 
+def ensure_fresh_msa_output(output_dir: str | Path) -> None:
+    """Reject an output directory that already contains an alignment."""
+    existing = sorted(Path(output_dir).glob("*.a3m"))
+    if existing:
+        rendered = ", ".join(str(path) for path in existing)
+        raise FileExistsError(
+            f"Existing A3M output found ({rendered}); use a fresh output directory"
+        )
+
+
 def emit_result(result: dict[str, Any], result_json: str | None) -> None:
     """Print the result as JSON and, if asked, persist it for the job manager."""
     text = json.dumps(result, indent=2)

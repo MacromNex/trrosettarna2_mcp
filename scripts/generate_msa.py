@@ -26,6 +26,7 @@ from lib.trrna2_utils import (  # noqa: E402
     REPO_DIR,
     check_installation,
     emit_result,
+    ensure_fresh_msa_output,
     prepare_output_dir,
     require_input,
 )
@@ -50,6 +51,7 @@ def main() -> int:
     input_path = require_input(args.input)
     out_dir = prepare_output_dir(args.output)
     database = resolve_allowed_path(args.database, must_exist=True)
+    ensure_fresh_msa_output(out_dir)
 
     env = dict(os.environ)
     env["PYTHONNOUSERSITE"] = "1"
