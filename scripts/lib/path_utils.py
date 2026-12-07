@@ -13,6 +13,7 @@ from typing import Iterable
 # to reach a shared RNAcentral database on another filesystem.
 DEFAULT_ALLOWED_ROOT = Path(__file__).resolve().parents[2]
 JOB_ID_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$")
+SHELL_SAFE_PATH_PATTERN = re.compile(r"^[A-Za-z0-9._/@+-]+$")
 
 
 def allowed_roots(roots: Iterable[str | Path] | None = None) -> list[Path]:
@@ -29,6 +30,15 @@ def validate_job_id(job_id: str) -> str:
     if not isinstance(job_id, str) or not JOB_ID_PATTERN.fullmatch(job_id):
         raise ValueError(f"Invalid job id: {job_id!r}")
     return job_id
+
+
+def validate_shell_safe_path(path: str | Path) -> Path:
+    """Reject paths that cannot be interpolated into an upstream shell command."""
+    candidate = Path(path)
+    text = str(candidate)
+    if not candidate.is_absolute() or not SHELL_SAFE_PATH_PATTERN.fullmatch(text):
+        raise ValueError(f"Path is not shell-safe: {candidate}")
+    return candidate
 
 
 def resolve_allowed_path(

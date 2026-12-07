@@ -29,6 +29,7 @@ from lib.trrna2_utils import (  # noqa: E402
     require_input,
     run_predict,
 )
+from lib.path_utils import validate_shell_safe_path  # noqa: E402
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -65,6 +66,8 @@ def main() -> int:
 
     input_path = require_input(args.input)
     output_dir = prepare_output_dir(args.output)
+    if args.pyrosetta:
+        validate_shell_safe_path(output_dir)
 
     extra = ["-i", str(input_path), "-o", str(output_dir),
              "-gpu", str(args.gpu), "-nrows", str(args.nrows),
